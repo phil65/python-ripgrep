@@ -1,0 +1,3 @@
+# The native submodule has no stub of its own: ripgrep_rs/__init__.pyi describes what
+# the package re-exports from it, and stubtest checks those names through the package.
+ripgrep_rs.ripgrep_rs

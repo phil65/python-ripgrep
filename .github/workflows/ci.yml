@@ -58,6 +58,29 @@ jobs:
           python test.py
           pytest tests/ -v
 
+  stubs:
+    name: Stubs match the extension (stubtest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build package & compare it with __init__.pyi
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install -U pip maturin mypy
+          maturin develop
+          python -m mypy.stubtest ripgrep_rs --allowlist stubtest_allowlist.txt
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
