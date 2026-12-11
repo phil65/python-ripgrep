@@ -20,7 +20,7 @@ grep-regex = "0.1"
 grep-searcher = "0.1"
 ignore = "0.4"
 log = "0.4"
-pyo3 = { version = "0.28.2", features = [
+pyo3 = { version = "0.30.1", features = [
   "extension-module",
   "generate-import-lib"
 ] }

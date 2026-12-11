@@ -58,6 +58,40 @@ jobs:
           python test.py
           pytest tests/ -v
 
+  abi3:
+    # The abi3 wheel (built by release.yml too) is what Pythons without a version-specific
+    # wheel (3.16+) install. 3.16 is a pre-release: allowed to fail.
+    name: abi3 wheel on ${{ matrix.os }} - Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.python-version == '3.16' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.14", "3.16"]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Build the abi3 wheel, install it and run the tests
+        shell: bash
+        run: |
+          uv python install ${{ matrix.python-version }}
+          uvx maturin build --release --out dist-abi3 --features pyo3/abi3-py312
+          uv venv -p ${{ matrix.python-version }}
+          uv pip install pytest dist-abi3/*-abi3-*.whl
+          if [ "$RUNNER_OS" = Windows ]; then PY="$PWD/.venv/Scripts/python.exe"; else PY="$PWD/.venv/bin/python"; fi
+          # run outside the checkout: its ripgrep_rs/ source dir would shadow the installed wheel
+          cp -r tests "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          "$PY" -m pytest tests -v
+
   stubs:
     name: Stubs match the extension (stubtest)
     runs-on: ubuntu-latest

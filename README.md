@@ -17,7 +17,7 @@ Unlike many other ripgrep bindings for Python, ripgrep-rs doesn't shell out to t
 - `search()`: ripgrep-style formatted output (optionally JSON Lines), with context lines, headings and line numbers
 - `search_structured()`: typed `SearchMatch` objects with line numbers, byte offsets and submatches
 - `files()` / `files_with_info()`: fast directory walks that honor `.gitignore`, hidden-file and glob rules; `files_with_info()` returns fsspec-style metadata
-- Searches run multi-threaded with the GIL released; wheels for CPython 3.12-3.15 on Linux, macOS and Windows, plus free-threaded 3.14t/3.15t on Linux and macOS
+- Searches run multi-threaded with the GIL released; wheels for CPython 3.12-3.15 on Linux, macOS and Windows, plus free-threaded 3.14t/3.15t on Linux and macOS and an abi3 wheel for newer CPythons
 - Ships type stubs (`py.typed`)
 
 ## Installation

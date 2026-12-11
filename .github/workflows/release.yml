@@ -40,6 +40,14 @@ jobs:
           sccache: "true"
           manylinux: auto
 
+      - name: Build abi3 wheel (fallback for Pythons without a version-specific wheel, e.g. 3.16)
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist --features pyo3/abi3-py312
+          sccache: "true"
+          manylinux: auto
+
       - name: Upload wheels
         uses: actions/upload-artifact@v7
         with:
@@ -68,6 +76,13 @@ jobs:
         with:
           target: ${{ matrix.target }}
           args: --release --out dist -i python3.12 -i python3.13 -i python3.14 -i python3.15
+          sccache: "true"
+
+      - name: Build abi3 wheel (fallback for Pythons without a version-specific wheel, e.g. 3.16)
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist --features pyo3/abi3-py312
           sccache: "true"
 
       - name: Upload wheels
@@ -103,6 +118,13 @@ jobs:
         with:
           target: ${{ matrix.target }}
           args: --release --out dist -i python3.12 -i python3.13 -i python3.14 -i python3.14t -i python3.15 -i python3.15t
+          sccache: "true"
+
+      - name: Build abi3 wheel (fallback for Pythons without a version-specific wheel, e.g. 3.16)
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist --features pyo3/abi3-py312
           sccache: "true"
 
       - name: Upload wheels

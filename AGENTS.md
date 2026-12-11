@@ -103,5 +103,11 @@ python -m mypy.stubtest ripgrep_rs --ignore-missing-stub   # stub vs built modul
   upathtools' expectations (`tests/test_absolute_paths.py`) passing.
 - Release builds free-threaded wheels (3.14t/3.15t; 3.13t is not built because current
   maturin doesn't support it). Don't introduce global mutable state without synchronization.
+- Release also builds one `cp312-abi3` wheel per platform (`--features pyo3/abi3-py312`):
+  installers prefer the version-specific wheel, newer CPythons without one (3.16+) get the
+  abi3 wheel. Free-threaded builds can't use abi3 and build from the sdist (PyO3 >= 0.29
+  accepts the next CPython version with a warning). CI job `abi3` tests that wheel on 3.14 and
+  3.16 (allowed to fail). Once PyO3 supports a new CPython: bump `pyo3`, add the version to
+  the `-i` lists in `release.yml` and the CI matrix.
 - Releases: publishing a GitHub release triggers `release.yml` -> PyPI (trusted publishing).
   `Cargo.lock` and `uv.lock` are tracked even though `.gitignore` lists `Cargo.lock`.

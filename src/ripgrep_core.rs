@@ -139,7 +139,7 @@ impl PyArgs {
 }
 
 /// File information returned by files_with_info
-#[pyclass(get_all, skip_from_py_object)]
+#[pyclass(get_all)]
 #[derive(Clone)]
 pub struct FileInfo {
     /// Full path to the file
@@ -177,7 +177,7 @@ pub struct FileInfo {
 }
 
 /// A single submatch within a search match line
-#[pyclass(get_all, skip_from_py_object)]
+#[pyclass(get_all)]
 #[derive(Clone)]
 pub struct SearchSubmatch {
     /// The matched text
@@ -189,7 +189,7 @@ pub struct SearchSubmatch {
 }
 
 /// A single search match (one matching line)
-#[pyclass(get_all, skip_from_py_object)]
+#[pyclass(get_all)]
 #[derive(Clone)]
 pub struct SearchMatch {
     /// File path (relative or absolute depending on search args)
