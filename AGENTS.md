@@ -8,6 +8,10 @@ extension that embeds ripgrep's search and directory-walking logic (the `grep`, 
 without spawning `rg`. Used by `upathtools` (fsspec local filesystem `find`/`grep`) and agentpool.
 Not copier-managed.
 
+The docs site (`docs/`, `zensical.toml`, published by `docs.yml` to <https://phil65.github.io/python-ripgrep/>)
+includes sections of the README (`<!-- --8<-- [start:name] -->` markers): edit the text there.
+Preview with `uvx zensical serve`. Links between README sections use the site's URL.
+
 ## Architecture
 
 Rust <-> Python boundary:

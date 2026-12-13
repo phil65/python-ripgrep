@@ -6,19 +6,29 @@
 
 ripgrep's search and file walking as a native Python extension: regex search and `.gitignore`-aware file listing, without spawning an `rg` process.
 
+Documentation: <https://phil65.github.io/python-ripgrep/>
+
 ## Description
+
+<!-- --8<-- [start:description] -->
 
 ripgrep-rs is a Python package that wraps the functionality of ripgrep, a line-oriented search tool that recursively searches directories for a regex pattern. This package allows you to harness the power and speed of ripgrep directly from your Python code.
 
 Unlike many other ripgrep bindings for Python, ripgrep-rs doesn't shell out to the ripgrep command-line tool. Instead, it reimplements core ripgrep logic in Rust and provides a direct interface to Python via [PyO3](https://pyo3.rs/).
 
+<!-- --8<-- [end:description] -->
+
 ## Features
+
+<!-- --8<-- [start:features] -->
 
 - `search()`: ripgrep-style formatted output (optionally JSON Lines), with context lines, headings and line numbers
 - `search_structured()`: typed `SearchMatch` objects with line numbers, byte offsets and submatches
 - `files()` / `files_with_info()`: fast directory walks that honor `.gitignore`, hidden-file and glob rules; `files_with_info()` returns fsspec-style metadata
 - Searches run multi-threaded with the GIL released; wheels for CPython 3.12-3.15 on Linux, macOS and Windows, plus free-threaded 3.14t/3.15t on Linux and macOS and an abi3 wheel for newer CPythons
 - Ships type stubs (`py.typed`)
+
+<!-- --8<-- [end:features] -->
 
 ## Installation
 
@@ -31,6 +41,8 @@ The distribution is called `ripgrep-rs`; the import name is `ripgrep_rs`.
 ## Usage
 
 ### Text search
+
+<!-- --8<-- [start:search] -->
 
 ```python
 from ripgrep_rs import search
@@ -45,7 +57,11 @@ for result in results:
     print(result)
 ```
 
+<!-- --8<-- [end:search] -->
+
 ### Structured search
+
+<!-- --8<-- [start:structured] -->
 
 ```python
 from ripgrep_rs import search_structured
@@ -63,7 +79,11 @@ for m in matches:
         print(f"  match: [{sm.start}:{sm.end}] {sm.text!r}")
 ```
 
+<!-- --8<-- [end:structured] -->
+
 ### File listing
+
+<!-- --8<-- [start:files] -->
 
 ```python
 from ripgrep_rs import files, files_with_info
@@ -98,9 +118,13 @@ newest_first = files(
 
 Invalid arguments (for example a malformed regex) raise `ValueError`.
 
+<!-- --8<-- [end:files] -->
+
 ## API Reference
 
 ### Functions
+
+<!-- --8<-- [start:functions] -->
 
 #### `search(patterns, ...)`
 
@@ -176,7 +200,11 @@ List files with detailed metadata, returning a dict mapping paths to `FileInfo` 
 
 Same parameters as `files()`, except `max_count`.
 
+<!-- --8<-- [end:functions] -->
+
 ### Classes
+
+<!-- --8<-- [start:classes] -->
 
 #### `SearchMatch`
 
@@ -221,6 +249,8 @@ PySortMode(kind=PySortModeKind.Path, reverse=False)
 #### `PySortModeKind`
 
 PyO3 enum (not an `enum.Enum`) with members `Path`, `LastModified`, `LastAccessed`, `Created`.
+
+<!-- --8<-- [end:classes] -->
 
 ## Development
 
