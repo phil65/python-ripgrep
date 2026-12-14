@@ -2,9 +2,9 @@ use hiargs::HiArgs;
 use ignore::WalkState;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
 use std::{
     borrow::Cow,
-    collections::HashMap,
     ffi::{OsStr, OsString},
     path::{Component, Path, PathBuf},
     sync::mpsc,
@@ -989,8 +989,10 @@ impl PathFormat {
             }
             s
         });
+        // A file given as a path is a result, not a root to leave out.
         let roots = roots
             .iter()
+            .filter(|root| !Path::new(root).is_file())
             .map(|root| normalize(root).trim_end_matches(['/', '\\']).to_string())
             .collect();
         format.prefix = prefix;
@@ -1254,8 +1256,8 @@ pub fn py_files_with_info(
     absolute: Option<bool>,
     relative_to: Option<String>,
     follow: bool,
-) -> PyResult<HashMap<String, FileInfo>> {
-    py.detach(|| {
+) -> PyResult<Bound<'_, PyDict>> {
+    let infos = py.detach(|| {
         let py_args = PyArgs {
             patterns: vec![],
             paths,
@@ -1291,7 +1293,13 @@ pub fn py_files_with_info(
 
         py_files_with_info_impl(&args, absolute, py_args.relative_to.as_deref(), &roots)
             .map_err(|err| PyValueError::new_err(err.to_string()))
-    })
+    })?;
+    // A dict keeps the order it is filled in: the one asked for with `sort`.
+    let dict = PyDict::new(py);
+    for (path, info) in infos {
+        dict.set_item(path, info)?;
+    }
+    Ok(dict)
 }
 
 fn py_files_with_info_impl(
@@ -1299,7 +1307,7 @@ fn py_files_with_info_impl(
     absolute: bool,
     relative_to: Option<&str>,
     roots: &[String],
-) -> anyhow::Result<HashMap<String, FileInfo>> {
+) -> anyhow::Result<Vec<(String, FileInfo)>> {
     // Use parallel implementation when threads > 1 and no sorting requested
     if args.threads() > 1 && args.sort_mode().is_none() {
         return py_files_with_info_impl_parallel(args, absolute, relative_to, roots);
@@ -1317,7 +1325,7 @@ fn py_files_with_info_impl(
 
     let haystacks = args.sort(unsorted);
 
-    let mut results = HashMap::new();
+    let mut results = Vec::new();
 
     for haystack in haystacks {
         if args.quit_after_match() {
@@ -1336,7 +1344,7 @@ fn py_files_with_info_impl(
         {
             let islink = std::fs::symlink_metadata(path).is_ok_and(|m| m.is_symlink());
             let info = create_file_info(path_str.clone(), &metadata, islink);
-            results.insert(path_str, info);
+            results.push((path_str, info));
         }
     }
 
@@ -1349,7 +1357,7 @@ fn py_files_with_info_impl_parallel(
     absolute: bool,
     relative_to: Option<&str>,
     roots: &[String],
-) -> anyhow::Result<HashMap<String, FileInfo>> {
+) -> anyhow::Result<Vec<(String, FileInfo)>> {
     let haystack_builder = args.haystack_builder();
     let max_count = args.max_count();
     let quit_after_match = args.quit_after_match();
@@ -1358,10 +1366,10 @@ fn py_files_with_info_impl_parallel(
     let (tx, rx) = mpsc::channel::<(String, FileInfo)>();
 
     // Spawn collector thread
-    let collector = thread::spawn(move || -> HashMap<String, FileInfo> {
-        let mut results = HashMap::new();
-        for (path, info) in rx.iter() {
-            results.insert(path, info);
+    let collector = thread::spawn(move || -> Vec<(String, FileInfo)> {
+        let mut results = Vec::new();
+        for entry in rx.iter() {
+            results.push(entry);
             if quit_after_match {
                 break;
             }

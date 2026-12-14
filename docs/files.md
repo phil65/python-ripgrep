@@ -2,11 +2,11 @@
 
 --8<-- "README.md:files"
 
-The dict returned by `files_with_info()` has no particular order, with `sort` too.
+With `sort`, the dict returned by `files_with_info()` is in that order.
 
 ## Which files
 
-- `paths` are folders (default: the current one). A single file given as a path is not listed.
+- `paths` are folders (default: the current one) or files. The folders themselves are not listed.
 - Files excluded by `.gitignore` are left out unless `no_ignore=True`, hidden ones unless `hidden=True`.
 - `globs` work as in `rg -g`: only files matching one of them are listed, and a leading `!` excludes instead.
   `glob_not` takes patterns to exclude without the `!`.
