@@ -16,10 +16,10 @@ jobs:
       matrix:
         target: [x86_64, aarch64]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Python versions
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: |
             3.12
@@ -28,7 +28,7 @@ jobs:
             3.15
 
       - name: Install free-threaded Python
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
 
       - run: uv python install 3.14t 3.15t
 
@@ -60,10 +60,10 @@ jobs:
       matrix:
         target: [x64]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Python versions
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: |
             3.12
@@ -97,10 +97,10 @@ jobs:
       matrix:
         target: [x86_64, aarch64]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up Python versions
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: |
             3.12
@@ -109,7 +109,7 @@ jobs:
             3.15
 
       - name: Install free-threaded Python
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@v10.4.2
 
       - run: uv python install 3.14t 3.15t
 
@@ -136,7 +136,7 @@ jobs:
   sdist:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Build sdist
         uses: PyO3/maturin-action@v1

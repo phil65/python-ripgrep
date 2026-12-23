@@ -26,7 +26,6 @@ pyo3 = { version = "0.30.1", features = [
 ] }
 same-file = "1.0"
 termcolor = "1.4"
-walkdir = "2.5"
 
 [lints.clippy]
 clone_on_copy = "allow"
